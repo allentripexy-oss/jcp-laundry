@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>JCP SMART LAUNDRY</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+            color: #1a1a2e;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            padding: 16px 20px;
+            text-align: center;
+            border-radius: 14px 14px 0 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(26,26,46,0.3);
+        }
+        .header::before { content: '✦'; position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.5; }
+        .header::after  { content: '✦'; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.5; }
+        /* ===== TAB BAR ===== */
+        .tab-bar {
+            display: flex;
+            background: #ffffff;
+            border-radius: 0 0 14px 14px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 2px;
+            background: transparent;
+            border: none;
+            font-size: 10px;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            position: relative;
+        }
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 3px;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            transition: width 0.3s;
+        }
+        .tab-btn:hover { color: #1a1a2e; }
+        .tab-btn.active { color: #1a1a2e; font-weight: 700; }
+        .tab-btn.active::after { width: 40%; }
+        /* ===== TAB CONTENT ===== */
+        .tab-content { display: none; background: white; border-radius: 14px; padding: 14px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 10px; }
+        .tab-content.active { display: block; }
+        /* ===== FORM ELEMENTS ===== */
+        label { display: block; font-weight: 600; font-size: 11px; margin: 6px 0 3px; color: #1a1a2e; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select, textarea { width: 100%; padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 13px; background: #f9fafb; transition: 0.3s; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #4f46e5; background: white; box-shadow: 0 0 0 3px rgba(79,70,229,0.08); }
+        textarea { resize: vertical; min-height: 60px; }
+        /* ===== BUTTONS ===== */
+        .btn-group { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 4px; }
+        .btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; flex: 1; min-width: 60px; transition: all 0.3s; text-align: center; font-family: inherit; }
+        .btn-success  { background: linear-gradient(135deg,#10b981,#059669); color: white; }
+        .btn-success:hover  { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(16,185,129,0.4); }
+        .btn-primary  { background: linear-gradient(135deg,#4f46e5,#7c3aed); color: white; }
+        .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(79,70,229,0.4); }
+        .btn-danger   { background: linear-gradient(135deg,#ef4444,#dc2626); color: white; }
+        .btn-danger:hover   { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(239,68,68,0.4); }
+        .btn-warning  { background: linear-gradient(135deg,#f59e0b,#d97706); color: white; }
+        .btn-warning:hover  { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+        .btn-secondary{ background: linear-gradient(135deg,#6b7280,#4b5563); color: white; }
+        .btn-secondary:hover{ transform: translateY(-2px); box-shadow: 0 4px 15px rgba(107,114,128,0.4); }
+        .btn-info     { background: linear-gradient(135deg,#06b6d4,#0891b2); color: white; }
+        .btn-info:hover     { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6,182,212,0.4); }
+        .btn-sms      { background: linear-gradient(135deg,#16a34a,#15803d); color: white; }
+        .btn-sms:hover      { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(22,163,74,0.4); }
+        .btn-sm { padding: 4px 10px; font-size: 10px; flex: 0 1 auto; }
+        /* ===== CARPET STYLES ===== */
+        .carpet-sub-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 6px 0 8px;
+        }
+        .carpet-sub-tabs .sub-btn {
+            padding: 4px 12px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .carpet-sub-tabs .sub-btn.active { background: #4f46e5; color: white; }
+        .carpet-sub-panel { display: none; }
+        .carpet-sub-panel.active { display: block; }
+        /* ===== FINANCE STYLES ===== */
+        .finance-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .finance-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 10px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .finance-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .finance-card .label {
+            font-size: 9px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .finance-card .value {
+            font-size: 18px;
+            font-weight: 700;
+            display: block;
+            margin-top: 2px;
+        }
+        .finance-card.green { border-color: #10b981; background: #ecfdf5; }
+        .finance-card.green .value { color: #059669; }
+        .finance-card.blue { border-color: #4f46e5; background: #eef2ff; }
+        .finance-card.blue .value { color: #4f46e5; }
+        .finance-card.red { border-color: #ef4444; background: #fef2f2; }
+        .finance-card.red .value { color: #dc2626; }
+        .finance-card.orange { border-color: #f59e0b; background: #fffbeb; }
+        .finance-card.orange .value { color: #d97706; }
+        .finance-card.purple { border-color: #8b5cf6; background: #f5f3ff; }
+        .finance-card.purple .value { color: #7c3aed; }
+        .finance-card.teal { border-color: #14b8a6; background: #f0fdfa; }
+        .finance-card.teal .value { color: #0d9488; }
+        /* ===== SPENDING TABLE ===== */
+        .spending-table-wrap { overflow-x: auto; margin: 6px 0; max-height: 200px; overflow-y: auto; }
+        .spending-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .spending-table th {
+            background: #f3f4f6;
+            padding: 6px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a1a2e;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .spending-table td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; }
+        .spending-table tr:hover td { background: #f9fafb; }
+        .spending-table .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .spending-table .delete-btn:hover { background: #dc2626; }
+        /* ===== RECEIPT STYLES ===== */
+        .receipt-preview {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .receipt-preview .header-line { text-align: center; font-weight: 700; font-size: 14px; color: #1a1a2e; border-bottom: 2px dashed #d1d5db; padding-bottom: 6px; margin-bottom: 6px; }
+        /* ===== SMS PREVIEW ===== */
+        .sms-preview-panel {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 8px 0;
+            display: none;
+        }
+        .sms-preview-panel.show { display: block; }
+        .sms-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .sms-preview-header .label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sms-preview-to {
+            font-size: 12px;
+            color: #15803d;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .sms-preview-body {
+            background: white;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #1a1a2e;
+            white-space: pre-wrap;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+        /* ===== SUMMARY STATS ===== */
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 6px; margin: 8px 0; }
+        .summary-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 8px; text-align: center; }
+        .summary-card .label { font-size: 9px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.3px; }
+        .summary-card .value { font-size: 16px; font-weight: 700; display: block; margin-top: 2px; }
+        .summary-card.green  { border-color: #10b981; background: #ecfdf5; }
+        .summary-card.green .value  { color: #059669; }
+        .summary-card.blue   { border-color: #4f46e5; background: #eef2ff; }
+        .summary-card.blue .value   { color: #4f46e5; }
+        .summary-card.purple { border-color: #8b5cf6; background: #f5f3ff; }
+        .summary-card.purple .value { color: #7c3aed; }
+        .summary-card.orange { border-color: #f59e0b; background: #fffbeb; }
+        .summary-card.orange .value { color: #d97706; }
+        /* ===== CLIENT LIST ===== */
+        .client-layout { display: flex; gap: 10px; flex-wrap: wrap; }
+        .client-list { flex: 0 0 130px; max-height: 280px; overflow-y: auto; background: #f9fafb; border-radius: 8px; padding: 3px 0; border: 1px solid #e5e7eb; }
+        .client-list .client-item { padding: 6px 10px; cursor: pointer; border-left: 3px solid transparent; font-size: 11px; font-weight: 500; transition: 0.2s; border-bottom: 1px solid #f3f4f6; }
+        .client-list .client-item:hover { background: #eef2ff; }
+        .client-list .client-item.active { background: #4f46e5; color: white; border-left-color: #818cf8; }
+        .client-green { background: #d1fae5; }
+        .client-blue  { background: #dbeafe; }
+        .client-red   { background: #fecaca; }
+        .client-gray  { background: #f3f4f6; }
+        /* ===== CLIENT DETAILS ===== */
+        .client-details { flex: 1; min-width: 160px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; }
+        .client-details .summary { background: #eef2ff; padding: 6px 10px; border-radius: 5px; font-weight: 600; font-size: 11px; margin-bottom: 6px; }
+        /* ===== TABLE ===== */
+        .table-wrap { overflow-x: auto; margin: 4px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 10px; }
+        th { background: #f3f4f6; padding: 4px 5px; text-align: left; font-weight: 600; color: #1a1a2e; border-bottom: 2px solid #e5e7eb; font-size: 9px; text-transform: uppercase; letter-spacing: 0.3px; }
+        td { padding: 4px 5px; border-bottom: 1px solid #f3f4f6; font-size: 10px; }
+        tr:hover td { background: #f9fafb; }
+        .clickable-row { cursor: pointer; }
+        .clickable-row.selected { background: #eef2ff; }
+        /* ===== MODAL ===== */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(3px); }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: white; border-radius: 14px; padding: 18px; max-width: 400px; width: 92%; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,0.15); animation: modalIn 0.3s ease; }
+        @keyframes modalIn { from { transform: scale(0.95) translateY(-15px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        .modal-box h2 { font-size: 17px; color: #1a1a2e; text-align: center; margin-bottom: 10px; }
+        .modal-box .info-row { padding: 3px 0; font-size: 12px; display: flex; justify-content: space-between; border-bottom: 1px solid #f3f4f6; }
+        .modal-box .info-row .label { font-weight: 600; color: #6b7280; }
+        .modal-box .info-row .value { font-weight: 500; }
+        .modal-box .status-options { margin: 10px 0; }
+        .modal-box .status-options .option-group { margin: 6px 0; }
+        .modal-box .status-options .option-group label { font-weight: 600; font-size: 11px; margin: 0 0 3px 0; text-transform: none; letter-spacing: 0; }
+        .modal-box .btn-group { margin-top: 10px; }
+        /* ===== SMS MODAL ===== */
+        .sms-modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .sms-modal-overlay.active { display: flex; }
+        .sms-modal-box { background: white; border-radius: 16px; padding: 20px; max-width: 380px; width: 94%; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 50px rgba(0,0,0,0.2); animation: modalIn 0.3s ease; }
+        .sms-modal-box h2 { font-size: 16px; color: #1a1a2e; text-align: center; margin-bottom: 4px; }
+        .sms-modal-subtitle { text-align: center; font-size: 11px; color: #6b7280; margin-bottom: 14px; }
+        .sms-phone-row { display: flex; align-items: center; gap: 8px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+        .sms-phone-row .phone-icon { font-size: 18px; }
+        .sms-phone-row .phone-label { font-size: 11px; color: #6b7280; font-weight: 500; }
+        .sms-phone-row .phone-num { font-size: 14px; font-weight: 700; color: #15803d; }
+        .sms-body-wrap { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+        .sms-body-wrap .sms-body-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; margin-bottom: 6px; }
+        .sms-edit-area { width: 100%; font-family: 'Courier New', monospace; font-size: 11px; line-height: 1.6; border: 1.5px solid #4f46e5; border-radius: 8px; padding: 8px 10px; background: white; resize: vertical; min-height: 120px; }
+        .sms-edit-area:focus { outline: none; box-shadow: 0 0 0 3px rgba(79,70,229,0.08); }
+        .sms-char-bar { font-size: 10px; color: #6b7280; text-align: right; margin: 3px 0 8px; }
+        .sms-note { font-size: 11px; color: #6b7280; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 6px 10px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 6px; }
+        .sms-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .sms-modal-actions .btn { font-size: 12px; flex: 1; }
+        /* ===== RADIO GROUPS ===== */
+        .radio-group { display: flex; flex-wrap: wrap; gap: 4px 10px; background: #f9fafb; padding: 4px 8px; border-radius: 6px; margin: 3px 0 6px; border: 1px solid #e5e7eb; }
+        .radio-group label { display: inline-flex; align-items: center; gap: 3px; font-weight: 400; font-size: 11px; margin: 0; cursor: pointer; padding: 2px 5px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
+        .radio-group label:hover { background: #e5e7eb; }
+        .radio-group input[type="radio"] { width: auto; margin-right: 2px; accent-color: #4f46e5; }
+        /* ===== SUB-TABS ===== */
+        .sub-tab-bar { display: flex; flex-wrap: wrap; background: #f3f4f6; border-radius: 8px 8px 0 0; overflow: hidden; margin-top: 4px; }
+        .sub-tab-btn { padding: 5px 8px; background: transparent; border: none; font-size: 10px; font-weight: 600; color: #6b7280; cursor: pointer; transition: 0.3s; flex: 1 0 auto; text-align: center; border-bottom: 2px solid transparent; }
+        .sub-tab-btn.active { color: #1a1a2e; border-bottom-color: #4f46e5; background: white; }
+        .sub-tab-btn:hover:not(.active) { color: #1a1a2e; }
+        .sub-tab-panel { display: none; padding: 8px 0 0; }
+        .sub-tab-panel.active { display: block; }
+        /* ===== SERVICE SUB-TABS ===== */
+        .service-sub-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin: 4px 0 6px;
+        }
+        .service-sub-tabs .sub-btn {
+            padding: 3px 10px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .service-sub-tabs .sub-btn.active { background: #4f46e5; color: white; }
+        .service-sub-panel { display: none; }
+        .service-sub-panel.active { display: block; }
+        /* ===== TOTAL DISPLAY ===== */
+        .total-box { background: linear-gradient(135deg,#eef2ff,#d1fae5); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin: 6px 0 4px; border: 1px solid #d1fae5; }
+        .total-box span:last-child { color: #059669; }
+        /* ===== STATUS FRAME ===== */
+        .status-frame { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 8px; margin: 6px 0 4px; }
+        .status-frame .row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin: 2px 0; }
+        .status-frame .row label { margin: 0; font-weight: 600; font-size: 11px; min-width: 50px; text-transform: none; letter-spacing: 0; }
+        /* ===== DAILY SALES ===== */
+        .sales-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+        .sales-title { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+        .sales-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin: 6px 0; }
+        .cal-header { background: #f3f4f6; font-weight: 700; text-align: center; padding: 5px 0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #4b5563; border-radius: 4px; }
+        .cal-cell { background: white; border: 1px solid #e5e7eb; border-radius: 5px; padding: 4px; min-height: 42px; cursor: pointer; transition: 0.15s; text-align: center; font-size: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+        .cal-cell:hover { transform: scale(1.03); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .cal-cell .day-num { font-weight: 700; font-size: 13px; color: #1a1a2e; }
+        .cal-cell .day-amount { font-size: 9px; font-weight: 600; }
+        .cal-cell.red   { background: #fecaca; border-color: #fca5a5; }
+        .cal-cell.red .day-amount   { color: #991b1b; }
+        .cal-cell.blue  { background: #dbeafe; border-color: #93c5fd; }
+        .cal-cell.blue .day-amount  { color: #1e40af; }
+        .cal-cell.green { background: #d1fae5; border-color: #6ee7b7; }
+        .cal-cell.green .day-amount { color: #065f46; }
+        .cal-cell.today    { border: 2px solid #4f46e5; }
+        .cal-cell.selected { border: 2px solid #f59e0b; background: #fef3c7; }
+        /* ===== SALES DETAILS ===== */
+        .sales-detail-box { background: #f9fafb; border-radius: 8px; padding: 8px 10px; margin: 6px 0 4px; border: 1px solid #e5e7eb; }
+        .sales-detail-box .header { font-weight: 700; font-size: 13px; color: #1a1a2e; margin-bottom: 4px; padding: 4px 0; border-bottom: 2px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .sales-detail-box .header .badge-count { background: #4f46e5; color: white; padding: 1px 10px; border-radius: 12px; font-size: 10px; }
+        .sales-detail-box .row { display: flex; justify-content: space-between; padding: 3px 4px; border-bottom: 1px solid #f3f4f6; font-size: 11px; align-items: center; }
+        .sales-detail-box .row:last-child { border-bottom: none; }
+        .sales-detail-box .row .client { font-weight: 600; color: #1a1a2e; }
+        .sales-detail-box .row .amount { font-weight: 700; color: #059669; }
+        /* ===== SALES SUMMARY ===== */
+        .sales-summary { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 6px 0 2px; padding: 8px 14px; background: linear-gradient(135deg,#10b981,#059669); border-radius: 10px; box-shadow: 0 2px 10px rgba(16,185,129,0.3); }
+        .sales-summary .stat-item { font-size: 12px; font-weight: 600; color: #1a1a2e; }
+        .sales-summary .stat-item .stat-value { font-weight: 700; color: #1a1a2e; }
+        /* ===== BADGES ===== */
+        .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-paid     { background: #d1fae5; color: #065f46; }
+        .badge-partial  { background: #fef3c7; color: #92400e; }
+        .badge-notpaid  { background: #fecaca; color: #991b1b; }
+        .badge-picked   { background: #d1fae5; color: #065f46; }
+        .badge-notpicked{ background: #fecaca; color: #991b1b; }
+        /* ===== NAVIGATION ===== */
+        .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 4px 0 8px; flex-wrap: wrap; }
+        .nav-row .week-label { font-weight: 700; font-size: 14px; color: #1a1a2e; padding: 4px 12px; background: #f3f4f6; border-radius: 8px; }
+        .nav-btn { padding: 5px 12px; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.3s; background: #f3f4f6; color: #1a1a2e; }
+        .nav-btn:hover { background: #e5e7eb; }
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .client-layout { flex-direction: column; }
+            .client-list { flex: 1 1 auto; max-height: 120px; }
+            .tab-btn { font-size: 9px; padding: 6px 2px; }
+            .btn { font-size: 10px; padding: 6px 8px; }
+            .header { font-size: 15px; padding: 10px; }
+            .header::before, .header::after { display: none; }
+            .modal-box { padding: 14px; }
+            .summary-grid { grid-template-columns: repeat(2,1fr); }
+            .cal-cell { min-height: 36px; }
+            .cal-cell .day-num { font-size: 12px; }
+            .sales-summary { gap: 10px; padding: 6px 10px; }
+            .sales-summary .stat-item { font-size: 11px; }
+            .finance-summary { grid-template-columns: repeat(2,1fr); }
+        }
+        @media (max-width: 400px) {
+            .tab-btn { font-size: 8px; padding: 4px 2px; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .cal-cell { min-height: 32px; }
+            .cal-cell .day-num { font-size: 11px; }
+            .finance-summary { grid-template-columns: 1fr; }
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        .mt-1 { margin-top: 4px; }
+        .mb-1 { margin-bottom: 4px; }
+        .text-center { text-align: center; }
+        .text-muted { color: #6b7280; font-size: 11px; }
+        .flex { display: flex; flex-wrap: wrap; align-items: center; }
+        .flex-between { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+        .read-only { background: #f3f4f6; color: #1a1a2e; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="header">🧺 JCP SMART LAUNDRY</div>
+
+<!-- ===== TAB BAR ===== -->
+<div class="tab-bar">
+    <button class="tab-btn active" data-tab="new">📦 New</button>
+    <button class="tab-btn" data-tab="sales">📊 Sales</button>
+    <button class="tab-btn" data-tab="receipts">🧾 Receipts</button>
+    <button class="tab-btn" data-tab="finance">💰 Finance</button>
+    <button class="tab-btn" data-tab="clients">👥 Clients</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: NEW PACKAGE -->
+<!-- ============================================================ -->
+<div id="tab-new" class="tab-content active">
+    <label>Client Name</label>
+    <input type="text" id="clientName" placeholder="Enter client name" />
+
+    <label>Phone Number</label>
+    <input type="text" id="clientPhone" placeholder="2547XXXXXXXX" value="2547" />
+
+    <div class="sub-tab-bar" id="serviceTabs">
+        <button class="sub-tab-btn active" data-service="general">General</button>
+        <button class="sub-tab-btn" data-service="suits">Suits</button>
+        <button class="sub-tab-btn" data-service="jackets">Jackets</button>
+        <button class="sub-tab-btn" data-service="coats">Coats</button>
+        <button class="sub-tab-btn" data-service="ironing">Ironing</button>
+        <button class="sub-tab-btn" data-service="carpets">Carpets</button>
+        <button class="sub-tab-btn" data-service="duvets">Duvets</button>
+    </div>
+
+    <div id="servicePanels">
+        <!-- General -->
+        <div class="sub-tab-panel active" data-service="general">
+            <div class="service-sub-tabs">
+                <button class="sub-btn active" data-sub="fold">Wash + Fold</button>
+                <button class="sub-btn" data-sub="foldiron">Wash + Fold + Iron</button>
+            </div>
+            <div class="service-sub-panel active" data-sub="fold">
+                <label>Weight (KG)</label><input type="number" id="genFoldWeight" placeholder="0" step="0.1" />
+                <label>Rate per KG</label><input type="number" id="genFoldRate" value="150" step="0.5" />
+                <div class="total-box"><span>Total</span><span id="genFoldTotal">KES 0.00</span></div>
+            </div>
+            <div class="service-sub-panel" data-sub="foldiron">
+                <label>Weight (KG)</label><input type="number" id="genFoldIronWeight" placeholder="0" step="0.1" />
+                <label>Rate per KG</label><input type="number" id="genFoldIronRate" value="200" step="0.5" />
+                <div class="total-box"><span>Total</span><span id="genFoldIronTotal">KES 0.00</span></div>
+            </div>
+        </div>
+        <!-- Suits -->
+        <div class="sub-tab-panel" data-service="suits">
+            <label>Number of Suits</label><input type="number" id="suitQty" placeholder="0" />
+            <label>Price per Suit</label><input type="number" id="suitPrice" value="300" />
+            <div class="total-box"><span>Total</span><span id="suitTotal">KES 0.00</span></div>
+        </div>
+        <!-- Jackets -->
+        <div class="sub-tab-panel" data-service="jackets">
+            <label>Number of Jackets</label><input type="number" id="jacketQty" placeholder="0" />
+            <label>Price per Jacket</label><input type="number" id="jacketPrice" value="70" />
+            <div class="total-box"><span>Total</span><span id="jacketTotal">KES 0.00</span></div>
+        </div>
+        <!-- Coats -->
+        <div class="sub-tab-panel" data-service="coats">
+            <label>Number of Coats</label><input type="number" id="coatQty" placeholder="0" />
+            <label>Price per Coat</label><input type="number" id="coatPrice" value="100" />
+            <div class="total-box"><span>Total</span><span id="coatTotal">KES 0.00</span></div>
+        </div>
+        <!-- Ironing -->
+        <div class="sub-tab-panel" data-service="ironing">
+            <label>Number of Clothes</label><input type="number" id="ironQty" placeholder="0" />
+            <label>Price per Cloth</label><input type="number" id="ironPrice" value="50" />
+            <div class="total-box"><span>Total</span><span id="ironTotal">KES 0.00</span></div>
+        </div>
+        <!-- Carpets -->
+        <div class="sub-tab-panel" data-service="carpets">
+            <div class="carpet-sub-tabs">
+                <button class="sub-btn active" data-carpet="standard">Standard</button>
+                <button class="sub-btn" data-carpet="premium">Premium</button>
+                <button class="sub-btn" data-carpet="deluxe">Deluxe</button>
+            </div>
+            <div class="carpet-sub-panel active" data-carpet="standard">
+                <label>Number of Carpets</label><input type="number" id="carpetStandardQty" placeholder="0" />
+                <label>Price per Carpet (KES)</label><input type="number" id="carpetStandardPrice" value="500" step="10" />
+                <div class="total-box"><span>Total</span><span id="carpetStandardTotal">KES 0.00</span></div>
+            </div>
+            <div class="carpet-sub-panel" data-carpet="premium">
+                <label>Number of Carpets</label><input type="number" id="carpetPremiumQty" placeholder="0" />
+                <label>Price per Carpet (KES)</label><input type="number" id="carpetPremiumPrice" value="800" step="10" />
+                <div class="total-box"><span>Total</span><span id="carpetPremiumTotal">KES 0.00</span></div>
+            </div>
+            <div class="carpet-sub-panel" data-carpet="deluxe">
+                <label>Number of Carpets</label><input type="number" id="carpetDeluxeQty" placeholder="0" />
+                <label>Price per Carpet (KES)</label><input type="number" id="carpetDeluxePrice" value="1200" step="10" />
+                <div class="total-box"><span>Total</span><span id="carpetDeluxeTotal">KES 0.00</span></div>
+            </div>
+        </div>
+        <!-- Duvets -->
+        <div class="sub-tab-panel" data-service="duvets">
+            <div class="service-sub-tabs">
+                <button class="sub-btn active" data-sub="duvet46">4'6</button>
+                <button class="sub-btn" data-sub="duvet56">5'6</button>
+                <button class="sub-btn" data-sub="duvet66">6'6</button>
+            </div>
+            <div class="service-sub-panel active" data-sub="duvet46">
+                <label>Number of Duvets (4'6)</label><input type="number" id="duvet46Qty" placeholder="0" />
+                <label>Price per Duvet</label><input type="number" id="duvet46Price" value="350" />
+                <div class="total-box"><span>Total</span><span id="duvet46Total">KES 0.00</span></div>
+            </div>
+            <div class="service-sub-panel" data-sub="duvet56">
+                <label>Number of Duvets (5'6)</label><input type="number" id="duvet56Qty" placeholder="0" />
+                <label>Price per Duvet</label><input type="number" id="duvet56Price" value="400" />
+                <div class="total-box"><span>Total</span><span id="duvet56Total">KES 0.00</span></div>
+            </div>
+            <div class="service-sub-panel" data-sub="duvet66">
+                <label>Number of Duvets (6'6)</label><input type="number" id="duvet66Qty" placeholder="0" />
+                <label>Price per Duvet</label><input type="number" id="duvet66Price" value="450" />
+                <div class="total-box"><span>Total</span><span id="duvet66Total">KES 0.00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-frame">
+        <div class="row"><label>Payment:</label>
+            <div class="radio-group" style="padding:2px 0;border:none;background:transparent;">
+                <label><input type="radio" name="paymentStatus" value="Not Paid" checked /> Not Paid</label>
+                <label><input type="radio" name="paymentStatus" value="Partially Paid" /> Partial</label>
+                <label><input type="radio" name="paymentStatus" value="Paid" /> Paid</label>
+            </div>
+        </div>
+        <div class="row"><label>Amount Paid:</label><input type="number" id="amountPaid" value="0" style="width:100px;flex:0 1 auto;" /></div>
+        <div class="row"><label>Pickup:</label>
+            <div class="radio-group" style="padding:2px 0;border:none;background:transparent;">
+                <label><input type="radio" name="pickupStatus" value="Not Picked" checked /> Not Picked</label>
+                <label><input type="radio" name="pickupStatus" value="Picked" /> Picked</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-success" id="saveBtn">💾 Save</button>
+        <button class="btn btn-sms"     id="saveSmsBtn">📱 Save & SMS</button>
+        <button class="btn btn-secondary" id="clearBtn">🗑 Clear</button>
+    </div>
+    <div id="newMessage" class="text-muted text-center mt-1"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: DAILY SALES -->
+<!-- ============================================================ -->
+<div id="tab-sales" class="tab-content">
+    <div class="sales-header">
+        <span class="sales-title">📊 Daily Sales</span>
+        <div class="sales-controls">
+            <button class="btn btn-secondary btn-sm" id="refreshSalesBtn">⟳ Refresh</button>
+            <button class="btn btn-success btn-sm"   id="todaySalesBtn">📅 Today</button>
+        </div>
+    </div>
+    <div class="nav-row">
+        <button class="nav-btn" id="prevWeekBtn">◄</button>
+        <span class="week-label" id="weekLabel">Loading...</span>
+        <button class="nav-btn" id="nextWeekBtn">►</button>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="sales-detail-box" id="salesDetailBox">
+        <div class="header" id="detailHeader"><span>📅 Select a date to view details</span></div>
+        <div id="detailContent">No transactions on this day.</div>
+    </div>
+    <div class="sales-summary" id="salesSummary">
+        <div class="stat-item">📆 Week: <span class="stat-value" id="weekTotal">KES 0</span> (<span id="weekCount">0</span> pkgs)</div>
+        <div class="stat-item">📊 Month: <span class="stat-value" id="monthTotal">KES 0</span></div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: RECEIPTS -->
+<!-- ============================================================ -->
+<div id="tab-receipts" class="tab-content">
+    <div class="flex-between" style="margin-bottom:8px;">
+        <span style="font-weight:700;font-size:16px;color:#1a1a2e;">🧾 Smart Receipt System</span>
+    </div>
+
+    <div class="sub-tab-bar" id="receiptTabs">
+        <button class="sub-tab-btn active" data-receipt="generate">📝 Generate</button>
+        <button class="sub-tab-btn" data-receipt="send">📱 Send SMS</button>
+        <button class="sub-tab-btn" data-receipt="summary">📊 Summary</button>
+    </div>
+
+    <!-- ===== GENERATE RECEIPT ===== -->
+    <div class="sub-tab-panel active" data-receipt="generate">
+        <label>Select Client</label>
+        <select id="receiptClientSelect"><option value="">-- Select Client --</option></select>
+
+        <label>Select Package</label>
+        <select id="receiptPackageSelect"><option value="">-- Select Package --</option></select>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="generateReceiptBtn">📄 Generate Receipt</button>
+            <button class="btn btn-sms"     id="sendReceiptBtn">📱 Send via SMS</button>
+        </div>
+
+        <div id="receiptPreview" class="receipt-preview" style="display:none;">
+            <div class="header-line">🧺 JCP SMART LAUNDRY</div>
+            <div id="receiptContent">Receipt will appear here...</div>
+        </div>
+    </div>
+
+    <!-- ===== SEND SMS TAB ===== -->
+    <div class="sub-tab-panel" data-receipt="send">
+        <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#3730a3;">
+            💡 <strong>How it works:</strong> Enter the client's number and message below, then tap <em>Open SMS App</em>. Your phone's messaging app opens with everything pre-filled — just press Send.
+        </div>
+
+        <label>Client Phone</label>
+        <input type="text" id="sendPhone" placeholder="2547XXXXXXXX" />
+
+        <label>Message / Receipt Body</label>
+        <textarea id="sendMessage" rows="6">Dear Customer,
+
+Thank you for choosing JCP SMART LAUNDRY.
+
+Your package receipt:
+
+Service: -
+Total Amount: KES 0.00
+
+Payment Option:
+M-Pesa Pochi La Biashara: 0716541071
+
+Thank you for your business!
+— JCP SMART LAUNDRY</textarea>
+
+        <div class="sms-preview-panel" id="livePreviewPanel">
+            <div class="sms-preview-header">
+                <span class="label">📱 Message Preview</span>
+                <span id="liveCharCount" style="font-size:10px;color:#166534;"></span>
+            </div>
+            <div class="sms-preview-to" id="livePreviewTo"></div>
+            <div class="sms-preview-body" id="livePreviewBody"></div>
+        </div>
+
+        <div class="btn-group" style="margin-top:8px;">
+            <button class="btn btn-sms"  id="openSmsBtn">📱 Open SMS App</button>
+            <button class="btn btn-info" id="copyReceiptBtn">📋 Copy Message</button>
+        </div>
+        <div id="sendReceiptMsg" class="text-muted text-center mt-1"></div>
+    </div>
+
+    <!-- ===== SALES SUMMARY ===== -->
+    <div class="sub-tab-panel" data-receipt="summary">
+        <div class="flex-between" style="margin-bottom:6px;">
+            <span style="font-weight:600;font-size:14px;">📊 Sales Summary</span>
+            <button class="btn btn-secondary btn-sm" id="refreshSummaryBtn">⟳ Refresh</button>
+        </div>
+        <div class="summary-grid" id="summaryGrid">
+            <div class="summary-card green"> <span class="label">💰 Total Revenue</span>  <span class="value" id="sumTotalRevenue">KES 0</span></div>
+            <div class="summary-card blue">  <span class="label">📦 Total Packages</span> <span class="value" id="sumTotalPackages">0</span></div>
+            <div class="summary-card purple"><span class="label">👥 Total Clients</span>  <span class="value" id="sumTotalClients">0</span></div>
+            <div class="summary-card orange"><span class="label">📋 Pending Balance</span><span class="value" id="sumPendingBalance">KES 0</span></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" id="exportSummaryBtn">📤 Export Summary (CSV)</button>
+            <button class="btn btn-success" id="exportDetailedBtn">📤 Export Detailed Report</button>
+        </div>
+        <div id="summaryMsg" class="text-muted text-center mt-1"></div>
+        <div style="margin-top:8px;max-height:180px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;padding:6px;">
+            <table style="font-size:10px;">
+                <thead><tr><th>Client</th><th>Packages</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+                <tbody id="summaryTableBody"><tr><td colspan="5" class="text-center text-muted">No data</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: FINANCE -->
+<!-- ============================================================ -->
+<div id="tab-finance" class="tab-content">
+    <div class="flex-between" style="margin-bottom:8px;">
+        <span style="font-weight:700;font-size:16px;color:#1a1a2e;">💰 Financial Management</span>
+        <button class="btn btn-secondary btn-sm" id="refreshFinanceBtn">⟳ Refresh</button>
+    </div>
+
+    <!-- ===== FINANCE SUMMARY ===== -->
+    <div class="finance-summary" id="financeSummary">
+        <div class="finance-card green"><span class="label">💰 Total Revenue</span><span class="value" id="finTotalRevenue">KES 0</span></div>
+        <div class="finance-card red"><span class="label">💸 Total Spendings</span><span class="value" id="finTotalSpending">KES 0</span></div>
+        <div class="finance-card blue"><span class="label">📊 Net Balance</span><span class="value" id="finNetBalance">KES 0</span></div>
+        <div class="finance-card purple"><span class="label">📦 Today's Revenue</span><span class="value" id="finTodayRevenue">KES 0</span></div>
+        <div class="finance-card orange"><span class="label">📋 Today's Spendings</span><span class="value" id="finTodaySpending">KES 0</span></div>
+        <div class="finance-card teal"><span class="label">✅ Today's Balance</span><span class="value" id="finTodayBalance">KES 0</span></div>
+    </div>
+
+    <!-- ===== SPENDINGS SECTION ===== -->
+    <div style="background:#f9fafb;border-radius:8px;padding:10px;margin:8px 0;border:1px solid #e5e7eb;">
+        <div class="flex-between" style="margin-bottom:6px;">
+            <span style="font-weight:600;font-size:13px;">📝 Record Spending</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div style="flex:2;min-width:100px;">
+                <label style="font-size:10px;text-transform:none;">Description</label>
+                <input type="text" id="spendingDesc" placeholder="e.g., Detergent, Transport" style="font-size:12px;padding:6px 10px;" />
+            </div>
+            <div style="flex:1;min-width:80px;">
+                <label style="font-size:10px;text-transform:none;">Amount (KES)</label>
+                <input type="number" id="spendingAmount" placeholder="0" style="font-size:12px;padding:6px 10px;" />
+            </div>
+            <div style="flex:0 0 80px;display:flex;align-items:flex-end;">
+                <button class="btn btn-primary" id="addSpendingBtn" style="padding:6px 12px;font-size:11px;min-width:60px;">Add</button>
+            </div>
+        </div>
+        <div id="spendingMsg" class="text-muted text-center mt-1" style="font-size:10px;"></div>
+    </div>
+
+    <!-- ===== SPENDINGS HISTORY ===== -->
+    <div style="margin:6px 0;">
+        <div class="flex-between" style="margin-bottom:4px;">
+            <span style="font-weight:600;font-size:12px;">📋 Spending History</span>
+            <button class="btn btn-danger btn-sm" id="clearSpendingsBtn" style="padding:2px 10px;font-size:10px;">🗑 Clear All</button>
+        </div>
+        <div class="spending-table-wrap">
+            <table class="spending-table">
+                <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody id="spendingTableBody"><tr><td colspan="4" class="text-center text-muted">No spendings recorded</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== EXPORT FINANCE ===== -->
+    <div class="btn-group" style="margin-top:6px;">
+        <button class="btn btn-primary" id="exportFinanceBtn">📤 Export Finance Report</button>
+    </div>
+    <div id="financeMsg" class="text-muted text-center mt-1"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 5: CLIENT MANAGEMENT -->
+<!-- ============================================================ -->
+<div id="tab-clients" class="tab-content">
+    <div class="flex-between" style="margin-bottom:6px;">
+        <span style="font-weight:700;font-size:15px;color:#1a1a2e;">👥 Clients</span>
+        <button class="btn btn-secondary btn-sm" id="refreshClientsBtn">⟳</button>
+    </div>
+    <div class="client-layout">
+        <div class="client-list" id="clientList">
+            <div class="client-item client-gray">Loading...</div>
+        </div>
+        <div class="client-details" id="clientDetails">
+            <div class="summary" id="clientSummary">Select a client</div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date</th><th>Service</th><th>Qty</th><th>Total</th><th>Payment</th><th>Pickup</th><th>Balance</th></tr></thead>
+                    <tbody id="clientTableBody"><tr><td colspan="7" class="text-center text-muted">No packages</td></tr></tbody>
+                </table>
+            </div>
+            <div class="btn-group" style="margin-top:4px;">
+                <button class="btn btn-warning  btn-sm" id="updateStatusBtn">🔄 Update</button>
+                <button class="btn btn-danger   btn-sm" id="deletePackageBtn">🗑 Delete</button>
+                <button class="btn btn-sms      btn-sm" id="sendReminderBtn">📱 Reminder</button>
+                <button class="btn btn-danger   btn-sm" id="deleteClientBtn">❌ Del Client</button>
+            </div>
+            <div id="clientMessage" class="text-muted text-center mt-1"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== STATUS MODAL ===== -->
+<div class="modal-overlay" id="statusModal">
+    <div class="modal-box">
+        <h2>🔄 Update Status</h2>
+        <div id="modalInfo">
+            <div class="info-row"><span class="label">Client:</span><span class="value" id="modalClient">-</span></div>
+            <div class="info-row"><span class="label">Service:</span><span class="value" id="modalService">-</span></div>
+            <div class="info-row"><span class="label">Total:</span>  <span class="value" id="modalTotal">-</span></div>
+        </div>
+        <div class="status-options">
+            <div class="option-group">
+                <label>Payment:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="modalPayment" value="Not Paid" checked /> Not Paid</label>
+                    <label><input type="radio" name="modalPayment" value="Partially Paid" /> Partial</label>
+                    <label><input type="radio" name="modalPayment" value="Paid" /> Paid</label>
+                </div>
+            </div>
+            <div class="option-group">
+                <label>Amount Paid:</label>
+                <input type="number" id="modalAmountPaid" value="0" step="0.5" />
+            </div>
+            <div class="option-group">
+                <label>Pickup:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="modalPickup" value="Not Picked" checked /> Not Picked</label>
+                    <label><input type="radio" name="modalPickup" value="Picked" /> Picked</label>
+                </div>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-success"   id="modalSaveBtn">✅ Save</button>
+            <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        </div>
+        <div id="modalMessage" class="text-muted text-center mt-1"></div>
+    </div>
+</div>
+
+<!-- ===== SMS MODAL ===== -->
+<div class="sms-modal-overlay" id="smsModal">
+    <div class="sms-modal-box">
+        <h2>📱 Send Receipt via SMS</h2>
+        <p class="sms-modal-subtitle">Review the message, then tap <strong>Open Messages App</strong>. Just press Send.</p>
+
+        <div class="sms-phone-row">
+            <span class="phone-icon">📞</span>
+            <div>
+                <div class="phone-label">Sending to</div>
+                <div class="phone-num" id="smsModalPhone">+254 7XX XXX XXX</div>
+            </div>
+        </div>
+
+        <div class="sms-body-wrap">
+            <div class="sms-body-label">Message preview — tap to edit</div>
+            <textarea class="sms-edit-area" id="smsModalBody" oninput="updateSmsCharCount()"></textarea>
+            <div class="sms-char-bar" id="smsModalCharCount">0 characters · 0 SMS</div>
+        </div>
+
+        <div class="sms-note">
+            ℹ️ Your phone's default SMS app will open with the number and message already filled in. All you do is press <strong>Send</strong>.
+        </div>
+
+        <div class="sms-modal-actions">
+            <button class="btn btn-sms"       id="smsModalOpenBtn">📱 Open Messages App</button>
+            <button class="btn btn-info"      id="smsModalCopyBtn">📋 Copy</button>
+            <button class="btn btn-secondary" id="smsModalCloseBtn">Cancel</button>
+        </div>
+        <div id="smsModalMsg" class="text-muted text-center mt-1"></div>
+    </div>
+</div>
+
+<!-- ===== STATUS BAR ===== -->
+<div style="background:#f3f4f6;padding:5px 12px;border-radius:8px;font-size:11px;color:#6b7280;font-weight:500;" id="statusBar">✅ Ready</div>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================================ -->
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+let packages = [];
+let sales = {};
+let spendings = [];
+let currentClient = null;
+let currentSelectedDate = null;
+let currentWeekStart = null;
+let modalPackageId = null;
+let currentReceiptData = null;
+
+// M-Pesa Pochi La Biashara Payment Details
+const MPESA_POCHI = "0716541071";
+
+function loadData() {
+    try {
+        const p = localStorage.getItem('jcp_packages');
+        if (p) packages = JSON.parse(p);
+        const s = localStorage.getItem('jcp_sales');
+        if (s) sales = JSON.parse(s);
+        const sp = localStorage.getItem('jcp_spendings');
+        if (sp) spendings = JSON.parse(sp);
+    } catch(e) { console.warn('Load error', e); }
+}
+function saveData() {
+    try {
+        localStorage.setItem('jcp_packages', JSON.stringify(packages));
+        localStorage.setItem('jcp_sales', JSON.stringify(sales));
+        localStorage.setItem('jcp_spendings', JSON.stringify(spendings));
+    } catch(e) { console.warn('Save error', e); }
+}
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function getDayName(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
+}
+function formatKES(v)     { return 'KES ' + Number(v).toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function formatKESFull(v) { return 'KES ' + Number(v).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function getTodayStr() {
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function getMonday(date) {
+    const d = new Date(date);
+    d.setDate(d.getDate() - (d.getDay()===0?6:d.getDay()-1));
+    return d;
+}
+
+// ============================================================
+// SMS ENGINE
+// ============================================================
+function openSMSApp(phone, message) {
+    if (!phone) { showSmsModalMsg('❌ No phone number provided.'); return; }
+    const clean   = phone.toString().replace(/[\s\-\(\)]/g, '');
+    const encoded = encodeURIComponent(message);
+    const isIOS   = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const url     = isIOS
+        ? 'sms:' + clean + '&body=' + encoded
+        : 'sms:' + clean + '?body=' + encoded;
+    window.location.href = url;
+}
+
+// ===== UPDATED RECEIPT WITH M-PESA POCHI LA BIASHARA =====
+function buildReceiptSMS(pkg) {
+    const line = '─'.repeat(28);
+    let msg  = '🧺 JCP SMART LAUNDRY\n';
+    msg += line + '\n';
+    msg += 'Hi ' + pkg.name + '!\n';
+    msg += 'Here is your receipt:\n';
+    msg += line + '\n';
+    msg += 'Service : ' + pkg.type + '\n';
+    if (pkg.weight)    msg += 'Weight  : ' + pkg.weight + ' KG @ KES ' + Number(pkg.rate).toFixed(2) + '/KG\n';
+    if (pkg.quantity)  msg += 'Qty     : ' + pkg.quantity + ' @ KES ' + Number(pkg.price_per).toFixed(2) + ' each\n';
+    msg += line + '\n';
+    msg += 'TOTAL   : ' + formatKESFull(pkg.total) + '\n';
+    msg += 'Paid    : ' + formatKESFull(pkg.amount_paid || 0) + '\n';
+    msg += 'Balance : ' + formatKESFull(pkg.pending_balance || 0) + '\n';
+    msg += 'Payment : ' + pkg.payment + '\n';
+    msg += 'Pickup  : ' + pkg.pickup + '\n';
+    msg += line + '\n';
+    msg += '📱 PAYMENT OPTION:\n';
+    msg += 'M-Pesa Pochi La Biashara: ' + MPESA_POCHI + '\n';
+    msg += line + '\n';
+    msg += 'Date: ' + (pkg.date ? pkg.date.slice(0,16) : new Date().toLocaleString('en-KE')) + '\n';
+    msg += line + '\n';
+    msg += 'Thank you for choosing\nJCP SMART LAUNDRY! 🙏';
+    return msg;
+}
+
+// ===== UPDATED RECEIPT TEXT FOR DISPLAY =====
+function generateReceiptText(pkg) {
+    const line = '─'.repeat(35);
+    return '🧺 JCP SMART LAUNDRY\n' +
+        '='.repeat(35)+'\n' +
+        'RECEIPT\n' +
+        line + '\n' +
+        'Client : ' + pkg.name + '\n' +
+        'Phone  : ' + (pkg.phone || 'N/A') + '\n' +
+        'Service: ' + pkg.type + '\n' +
+        (pkg.weight   ? 'Weight : ' + pkg.weight + ' KG\nRate   : KES ' + pkg.rate.toFixed(2) + '/KG\n' : '') +
+        (pkg.quantity ? 'Qty    : ' + pkg.quantity + '\nPrice  : KES ' + pkg.price_per.toFixed(2) + ' each\n' : '') +
+        line + '\n' +
+        'TOTAL  : ' + formatKESFull(pkg.total) + '\n' +
+        'Paid   : ' + formatKESFull(pkg.amount_paid||0) + '\n' +
+        'Balance: ' + formatKESFull(pkg.pending_balance||0) + '\n' +
+        'Payment: ' + pkg.payment + '\n' +
+        'Pickup : ' + pkg.pickup + '\n' +
+        line + '\n' +
+        '📱 PAYMENT OPTION:\n' +
+        'M-Pesa Pochi La Biashara: ' + MPESA_POCHI + '\n' +
+        line + '\n' +
+        'Date   : ' + (pkg.date || new Date().toLocaleString('en-KE')) + '\n' +
+        '='.repeat(35) + '\n' +
+        'Thank you for your business!';
+}
+
+function buildReminderSMS(clientName, phone, notPickedPkgs) {
+    const line = '─'.repeat(28);
+    let msg  = '🧺 JCP SMART LAUNDRY\n';
+    msg += line + '\n';
+    msg += 'Hi ' + clientName + ',\n';
+    msg += 'Your laundry is ready\nfor collection!\n';
+    msg += line + '\n';
+    const totalBalance = notPickedPkgs.reduce((s,p) => s + (p.pending_balance||0), 0);
+    notPickedPkgs.forEach((p,i) => {
+        msg += (i+1) + '. ' + p.type + ' — ' + formatKESFull(p.total) + '\n';
+        if (p.pending_balance > 0) msg += '   Balance: ' + formatKESFull(p.pending_balance) + '\n';
+    });
+    msg += line + '\n';
+    if (totalBalance > 0) {
+        msg += 'Amount Due: ' + formatKESFull(totalBalance) + '\n';
+        msg += 'Pay via M-Pesa Pochi La Biashara: ' + MPESA_POCHI + '\n';
+    }
+    msg += 'Please come collect at\nyour earliest convenience.\n';
+    msg += line + '\n';
+    msg += 'Thank you! — JCP SMART LAUNDRY';
+    return msg;
+}
+
+// ============================================================
+// SMS MODAL
+// ============================================================
+function showSmsModal(phone, message) {
+    document.getElementById('smsModalPhone').textContent = phone || 'Unknown';
+    document.getElementById('smsModalBody').value = message;
+    document.getElementById('smsModalMsg').textContent = '';
+    updateSmsCharCount();
+    document.getElementById('smsModal').classList.add('active');
+}
+function updateSmsCharCount() {
+    const txt = document.getElementById('smsModalBody').value;
+    const len  = txt.length;
+    const msgs = Math.ceil(len / 160) || 1;
+    document.getElementById('smsModalCharCount').textContent = len + ' characters · ' + msgs + ' SMS segment' + (msgs > 1 ? 's' : '');
+}
+function showSmsModalMsg(msg) {
+    document.getElementById('smsModalMsg').textContent = msg;
+}
+
+document.getElementById('smsModalOpenBtn').addEventListener('click', function() {
+    const phone = document.getElementById('smsModalPhone').textContent.trim();
+    const msg   = document.getElementById('smsModalBody').value;
+    if (!msg.trim()) { showSmsModalMsg('❌ Message is empty.'); return; }
+    openSMSApp(phone, msg);
+    showSmsModalMsg('📱 Messages app opened — just press Send!');
+});
+document.getElementById('smsModalCopyBtn').addEventListener('click', function() {
+    const msg = document.getElementById('smsModalBody').value;
+    navigator.clipboard.writeText(msg).then(() => {
+        showSmsModalMsg('✅ Copied to clipboard!');
+    }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showSmsModalMsg('✅ Copied to clipboard!');
+    });
+});
+document.getElementById('smsModalCloseBtn').addEventListener('click', function() {
+    document.getElementById('smsModal').classList.remove('active');
+});
+document.getElementById('smsModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+});
+
+// ============================================================
+// CARPET SUB-TABS
+// ============================================================
+document.querySelectorAll('.carpet-sub-tabs .sub-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.carpet-sub-tabs .sub-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const sub = this.dataset.carpet;
+        const parent = this.closest('.sub-tab-panel');
+        parent.querySelectorAll('.carpet-sub-panel').forEach(p => p.classList.remove('active'));
+        parent.querySelector(`.carpet-sub-panel[data-carpet="${sub}"]`).classList.add('active');
+        calcAllTotals();
+    });
+});
+
+// ============================================================
+// LIVE PREVIEW
+// ============================================================
+function updateLivePreview() {
+    const phone = document.getElementById('sendPhone').value.trim();
+    const msg   = document.getElementById('sendMessage').value.trim();
+    const panel = document.getElementById('livePreviewPanel');
+    if (!phone && !msg) { panel.classList.remove('show'); return; }
+    panel.classList.add('show');
+    document.getElementById('livePreviewTo').textContent   = phone ? 'To: ' + phone : 'To: (enter phone above)';
+    document.getElementById('livePreviewBody').textContent = msg || '(message empty)';
+    const len  = msg.length;
+    const msgs = Math.ceil(len / 160) || 1;
+    document.getElementById('liveCharCount').textContent = len + ' chars · ' + msgs + ' SMS';
+}
+document.getElementById('sendPhone').addEventListener('input', updateLivePreview);
+document.getElementById('sendMessage').addEventListener('input', updateLivePreview);
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+        if (this.dataset.tab === 'sales')    { renderCalendar(); }
+        if (this.dataset.tab === 'clients')  renderClientList();
+        if (this.dataset.tab === 'receipts') { populateReceiptClients(); updateSalesSummaryStats(); }
+        if (this.dataset.tab === 'finance')  { updateFinanceStats(); renderSpendings(); }
+    });
+});
+
+// ============================================================
+// RECEIPT TABS
+// ============================================================
+document.querySelectorAll('#receiptTabs .sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#receiptTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const tab = this.dataset.receipt;
+        document.querySelectorAll('#tab-receipts .sub-tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelector(`#tab-receipts .sub-tab-panel[data-receipt="${tab}"]`).classList.add('active');
+        if (tab === 'summary') updateSalesSummaryStats();
+    });
+});
+
+// ============================================================
+// SERVICE TABS
+// ============================================================
+document.querySelectorAll('#serviceTabs .sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#serviceTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const svc = this.dataset.service;
+        document.querySelectorAll('#servicePanels .sub-tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelector(`#servicePanels .sub-tab-panel[data-service="${svc}"]`).classList.add('active');
+        calcAllTotals();
+    });
+});
+document.querySelectorAll('.service-sub-tabs').forEach(container => {
+    container.querySelectorAll('.sub-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            container.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const sub = this.dataset.sub;
+            const parent = this.closest('.sub-tab-panel');
+            parent.querySelectorAll('.service-sub-panel').forEach(p => p.classList.remove('active'));
+            parent.querySelector(`.service-sub-panel[data-sub="${sub}"]`).classList.add('active');
+            calcAllTotals();
+        });
+    });
+});
+
+// ============================================================
+// CALCULATE TOTALS
+// ============================================================
+function calcAllTotals() {
+    // General
+    calcTotal('genFoldWeight','genFoldRate','genFoldTotal');
+    calcTotal('genFoldIronWeight','genFoldIronRate','genFoldIronTotal');
+    // Suits
+    calcQtyPrice('suitQty','suitPrice','suitTotal');
+    // Jackets
+    calcQtyPrice('jacketQty','jacketPrice','jacketTotal');
+    // Coats
+    calcQtyPrice('coatQty','coatPrice','coatTotal');
+    // Ironing
+    calcQtyPrice('ironQty','ironPrice','ironTotal');
+    // Carpets
+    calcQtyPrice('carpetStandardQty','carpetStandardPrice','carpetStandardTotal');
+    calcQtyPrice('carpetPremiumQty','carpetPremiumPrice','carpetPremiumTotal');
+    calcQtyPrice('carpetDeluxeQty','carpetDeluxePrice','carpetDeluxeTotal');
+    // Duvets
+    calcQtyPrice('duvet46Qty','duvet46Price','duvet46Total');
+    calcQtyPrice('duvet56Qty','duvet56Price','duvet56Total');
+    calcQtyPrice('duvet66Qty','duvet66Price','duvet66Total');
+}
+function calcTotal(wId,rId,outId) {
+    const w = parseFloat(document.getElementById(wId).value)||0;
+    const r = parseFloat(document.getElementById(rId).value)||0;
+    document.getElementById(outId).textContent = formatKESFull(w*r);
+}
+function calcQtyPrice(qId,pId,outId) {
+    const q = parseInt(document.getElementById(qId).value)||0;
+    const p = parseFloat(document.getElementById(pId).value)||0;
+    document.getElementById(outId).textContent = formatKESFull(q*p);
+}
+document.querySelectorAll('input[type="number"]').forEach(inp => inp.addEventListener('input', calcAllTotals));
+
+// ============================================================
+// GET SERVICE DATA
+// ============================================================
+function getServiceData() {
+    const name  = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+    if (!name)  { showNewMsg('Enter client name','error'); return null; }
+    if (!phone) { showNewMsg('Enter phone number','error'); return null; }
+
+    const payment    = document.querySelector('input[name="paymentStatus"]:checked').value;
+    const amountPaid = parseFloat(document.getElementById('amountPaid').value)||0;
+    const pickup     = document.querySelector('input[name="pickupStatus"]:checked').value;
+    const activeService = document.querySelector('#serviceTabs .sub-tab-btn.active');
+    const service = activeService ? activeService.dataset.service : 'general';
+    let data = { name, phone, payment, amount_paid: amountPaid, pickup, date: new Date().toLocaleString('en-KE') };
+
+    if (service === 'general') {
+        const sub = document.querySelector('#servicePanels .sub-tab-panel.active .service-sub-tabs .sub-btn.active');
+        const subVal = sub ? sub.dataset.sub : 'fold';
+        if (subVal === 'fold') {
+            const weight = parseFloat(document.getElementById('genFoldWeight').value)||0;
+            const rate   = parseFloat(document.getElementById('genFoldRate').value)||0;
+            if (weight<=0||rate<=0) { showNewMsg('Enter valid weight and rate','error'); return null; }
+            data.type='Wash + Fold'; data.weight=weight; data.rate=rate; data.total=weight*rate;
+        } else {
+            const weight = parseFloat(document.getElementById('genFoldIronWeight').value)||0;
+            const rate   = parseFloat(document.getElementById('genFoldIronRate').value)||0;
+            if (weight<=0||rate<=0) { showNewMsg('Enter valid weight and rate','error'); return null; }
+            data.type='Wash + Fold + Iron'; data.weight=weight; data.rate=rate; data.total=weight*rate;
+        }
+    } else if (service === 'carpets') {
+        const sub = document.querySelector('#servicePanels .sub-tab-panel.active .carpet-sub-tabs .sub-btn.active');
+        const subVal = sub ? sub.dataset.carpet : 'standard';
+        let qtyId, priceId, label;
+        if (subVal==='standard') { qtyId='carpetStandardQty'; priceId='carpetStandardPrice'; label="Carpet Standard"; }
+        else if (subVal==='premium') { qtyId='carpetPremiumQty'; priceId='carpetPremiumPrice'; label="Carpet Premium"; }
+        else { qtyId='carpetDeluxeQty'; priceId='carpetDeluxePrice'; label="Carpet Deluxe"; }
+        const qty   = parseInt(document.getElementById(qtyId).value)||0;
+        const price = parseFloat(document.getElementById(priceId).value)||0;
+        if (qty<=0||price<=0) { showNewMsg('Enter valid quantity and price','error'); return null; }
+        data.type=label; data.quantity=qty; data.price_per=price; data.total=qty*price;
+    } else if (service === 'duvets') {
+        const sub = document.querySelector('#servicePanels .sub-tab-panel.active .service-sub-tabs .sub-btn.active');
+        const subVal = sub ? sub.dataset.sub : 'duvet46';
+        let qtyId, priceId, label;
+        if (subVal==='duvet46') { qtyId='duvet46Qty'; priceId='duvet46Price'; label="Duvet 4'6"; }
+        else if (subVal==='duvet56') { qtyId='duvet56Qty'; priceId='duvet56Price'; label="Duvet 5'6"; }
+        else { qtyId='duvet66Qty'; priceId='duvet66Price'; label="Duvet 6'6"; }
+        const qty   = parseInt(document.getElementById(qtyId).value)||0;
+        const price = parseFloat(document.getElementById(priceId).value)||0;
+        if (qty<=0||price<=0) { showNewMsg('Enter valid quantity and price','error'); return null; }
+        data.type=label; data.quantity=qty; data.price_per=price; data.total=qty*price;
+    } else {
+        const map = { suits:'suit', jackets:'jacket', coats:'coat', ironing:'iron' };
+        const key = map[service]||service;
+        const qty   = parseInt(document.getElementById(key+'Qty').value)||0;
+        const price = parseFloat(document.getElementById(key+'Price').value)||0;
+        if (qty<=0||price<=0) { showNewMsg('Enter valid quantity and price','error'); return null; }
+        const labels = { suits:'Suits', jackets:'Jackets', coats:'Coats', ironing:'Ironing' };
+        data.type=labels[service]||service; data.quantity=qty; data.price_per=price; data.total=qty*price;
+    }
+    data.pending_balance = data.total - data.amount_paid;
+    data.id = generateId();
+    return data;
+}
+function showNewMsg(msg,type) {
+    const el = document.getElementById('newMessage');
+    el.textContent = msg;
+    el.style.color = type==='error' ? '#ef4444' : '#10b981';
+}
+
+// ============================================================
+// SAVE PACKAGE
+// ============================================================
+document.getElementById('saveBtn').addEventListener('click', function() {
+    const data = getServiceData();
+    if (!data) return;
+    packages.push(data);
+    recordSale(data);
+    saveData();
+    showNewMsg('✅ Saved for '+data.name,'success');
+    clearNewForm();
+    refreshAll();
+});
+
+document.getElementById('saveSmsBtn').addEventListener('click', function() {
+    const data = getServiceData();
+    if (!data) return;
+    packages.push(data);
+    recordSale(data);
+    saveData();
+    clearNewForm();
+    refreshAll();
+    showNewMsg('✅ Saved! Opening SMS receipt…','success');
+    const msg = buildReceiptSMS(data);
+    showSmsModal(data.phone, msg);
+});
+
+function recordSale(data) {
+    const today = getTodayStr();
+    if (!sales[today]) sales[today] = { date:today, day:getDayName(today), total_sales:0, transactions:[] };
+    sales[today].total_sales += data.total;
+    sales[today].transactions.push({
+        time: new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}),
+        client:data.name, service:data.type, amount:data.total,
+        payment:data.payment, pickup:data.pickup
+    });
+    saveData();
+}
+
+function clearNewForm() {
+    document.getElementById('clientName').value  = '';
+    document.getElementById('clientPhone').value = '2547';
+    document.querySelectorAll('input[type="number"]').forEach(inp => inp.value='');
+    document.getElementById('genFoldRate').value    = '150';
+    document.getElementById('genFoldIronRate').value= '200';
+    document.getElementById('suitPrice').value      = '300';
+    document.getElementById('jacketPrice').value    = '70';
+    document.getElementById('coatPrice').value      = '100';
+    document.getElementById('ironPrice').value      = '50';
+    document.getElementById('carpetStandardPrice').value = '500';
+    document.getElementById('carpetPremiumPrice').value  = '800';
+    document.getElementById('carpetDeluxePrice').value   = '1200';
+    document.getElementById('duvet46Price').value   = '350';
+    document.getElementById('duvet56Price').value   = '400';
+    document.getElementById('duvet66Price').value   = '450';
+    document.getElementById('amountPaid').value     = '0';
+    document.querySelector('input[name="paymentStatus"][value="Not Paid"]').checked = true;
+    document.querySelector('input[name="pickupStatus"][value="Not Picked"]').checked = true;
+    calcAllTotals();
+}
+document.getElementById('clearBtn').addEventListener('click', clearNewForm);
+
+// ============================================================
+// REFRESH ALL
+// ============================================================
+function refreshAll() {
+    renderClientList();
+    renderCalendar();
+    updateFinanceStats();
+    renderSpendings();
+    updateStatus('✅ Refreshed');
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function renderCalendar() {
+    if (!currentWeekStart) currentWeekStart = getMonday(new Date());
+    const start = new Date(currentWeekStart);
+    const end   = new Date(start); end.setDate(end.getDate()+6);
+    document.getElementById('weekLabel').textContent =
+        start.toLocaleDateString('en-KE',{day:'2-digit',month:'short'}) + ' - ' +
+        end.toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => {
+        const h = document.createElement('div'); h.className='cal-header'; h.textContent=d; grid.appendChild(h);
+    });
+
+    const todayStr = getTodayStr();
+    for (let i=0; i<42; i++) {
+        const d = new Date(start); d.setDate(d.getDate()+i);
+        const dateStr = d.toISOString().split('T')[0];
+        const cell = document.createElement('div'); cell.className='cal-cell';
+        if (dateStr===todayStr) cell.classList.add('today');
+        if (dateStr===currentSelectedDate) cell.classList.add('selected');
+        const color = getDayColor(dateStr);
+        if (color) cell.classList.add(color);
+        const dayNum = document.createElement('span'); dayNum.className='day-num';
+        dayNum.textContent = d.getDate(); cell.appendChild(dayNum);
+        const amt = document.createElement('span'); amt.className='day-amount';
+        const dayPackages = packages.filter(p=>{ const pd=p.date?p.date.slice(0,10):''; return pd===dateStr; });
+        const dayTotal = dayPackages.reduce((s,p)=>s+p.total,0);
+        if (dayTotal>0) amt.textContent = formatKES(dayTotal);
+        cell.appendChild(amt);
+        cell.dataset.date = dateStr;
+        cell.addEventListener('click', function() {
+            currentSelectedDate = this.dataset.date;
+            renderCalendar();
+            showDayDetails(this.dataset.date);
+        });
+        grid.appendChild(cell);
+    }
+    if (currentSelectedDate && packages.some(p=>(p.date?p.date.slice(0,10):'')===currentSelectedDate)) {
+        showDayDetails(currentSelectedDate);
+    } else if (packages.some(p=>(p.date?p.date.slice(0,10):'')===todayStr)) {
+        currentSelectedDate = todayStr; showDayDetails(todayStr);
+    } else {
+        const dates = [...new Set(packages.map(p=>p.date?p.date.slice(0,10):'').filter(d=>d))].sort();
+        if (dates.length) { currentSelectedDate=dates[0]; showDayDetails(dates[0]); }
+    }
+    updateSalesSummary();
+}
+
+function getDayColor(dateStr) {
+    const dayPackages = packages.filter(p=>(p.date?p.date.slice(0,10):'')===dateStr);
+    if (!dayPackages.length) return '';
+    const unpaid       = dayPackages.some(p=>p.payment==='Not Paid');
+    const paidNotPicked= dayPackages.some(p=>p.payment==='Paid'&&p.pickup==='Not Picked');
+    const allPaidPicked= dayPackages.every(p=>p.payment==='Paid'&&p.pickup==='Picked');
+    if (unpaid)        return 'red';
+    if (paidNotPicked) return 'blue';
+    if (allPaidPicked) return 'green';
+    return '';
+}
+
+function showDayDetails(dateStr) {
+    const header = document.getElementById('detailHeader');
+    const content= document.getElementById('detailContent');
+    const dayPackages = packages.filter(p=>(p.date?p.date.slice(0,10):'')===dateStr);
+    if (!dayPackages.length) {
+        header.innerHTML = '<span>📅 '+dateStr+' - No packages</span>';
+        content.innerHTML= '<div style="text-align:center;color:#6b7280;padding:10px 0;">No packages on this day.</div>';
+        return;
+    }
+    const total = dayPackages.reduce((s,p)=>s+p.total,0);
+    header.innerHTML = `<span>📅 ${dateStr} (${getDayName(dateStr)})</span><span class="badge-count">💰 ${formatKES(total)} · ${dayPackages.length} pkgs</span>`;
+    let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;gap:4px;font-weight:600;background:#f3f4f6;padding:4px 6px;border-radius:6px;font-size:9px;text-transform:uppercase;letter-spacing:0.3px;color:#4b5563;">';
+    html += '<span>Client</span><span>Service</span><span>Total</span><span>Payment</span><span>Pickup</span><span>Balance</span></div>';
+    dayPackages.forEach(p=>{
+        const balance = p.pending_balance||0;
+        html += `<div class="row">
+            <span class="client">${p.name}</span>
+            <span>${p.type}</span>
+            <span class="amount">${formatKESFull(p.total)}</span>
+            <span><span class="badge ${p.payment==='Paid'?'badge-paid':p.payment==='Partially Paid'?'badge-partial':'badge-notpaid'}">${p.payment}</span></span>
+            <span><span class="badge ${p.pickup==='Picked'?'badge-picked':'badge-notpicked'}">${p.pickup}</span></span>
+            <span>${formatKESFull(balance)}</span>
+        </div>`;
+    });
+    content.innerHTML = html;
+}
+
+function updateSalesSummary() {
+    const start = currentWeekStart ? new Date(currentWeekStart) : getMonday(new Date());
+    const end   = new Date(start); end.setDate(end.getDate()+6);
+    let weekTotal=0, weekCount=0;
+    for (let d=new Date(start); d<=end; d.setDate(d.getDate()+1)) {
+        const key     = d.toISOString().split('T')[0];
+        const dayPkgs = packages.filter(p=>(p.date?p.date.slice(0,10):'')===key);
+        weekTotal += dayPkgs.reduce((s,p)=>s+p.total,0);
+        weekCount += dayPkgs.length;
+    }
+    const monthTotal = packages.reduce((s,p)=>s+p.total,0);
+    document.getElementById('weekTotal').textContent  = formatKES(weekTotal);
+    document.getElementById('weekCount').textContent  = weekCount;
+    document.getElementById('monthTotal').textContent = formatKES(monthTotal);
+}
+
+document.getElementById('refreshSalesBtn').addEventListener('click', function(){ loadData(); refreshAll(); });
+document.getElementById('todaySalesBtn').addEventListener('click', function(){
+    currentWeekStart = getMonday(new Date());
+    currentSelectedDate = new Date().toISOString().split('T')[0];
+    renderCalendar();
+});
+document.getElementById('prevWeekBtn').addEventListener('click', function(){
+    if (!currentWeekStart) currentWeekStart = getMonday(new Date());
+    currentWeekStart.setDate(currentWeekStart.getDate()-7); renderCalendar();
+});
+document.getElementById('nextWeekBtn').addEventListener('click', function(){
+    if (!currentWeekStart) currentWeekStart = getMonday(new Date());
+    currentWeekStart.setDate(currentWeekStart.getDate()+7); renderCalendar();
+});
+
+// ============================================================
+// CLIENT MANAGEMENT
+// ============================================================
+function renderClientList() {
+    const list = document.getElementById('clientList');
+    list.innerHTML = '';
+    if (!packages.length) {
+        const empty = document.createElement('div');
+        empty.className='client-item client-gray'; empty.textContent='No clients';
+        list.appendChild(empty);
+        document.getElementById('clientSummary').textContent='No clients registered';
+        document.getElementById('clientTableBody').innerHTML='<tr><td colspan="7" class="text-center text-muted">No packages</td></tr>';
+        return;
+    }
+    const clients = {};
+    packages.forEach(p=>{ if (!clients[p.name]) clients[p.name]=[]; clients[p.name].push(p); });
+    const names = Object.keys(clients).sort();
+    names.forEach(name=>{
+        const div = document.createElement('div');
+        div.className='client-item '+getClientColorClass(name);
+        div.textContent=name; div.dataset.client=name;
+        if (name===currentClient) div.classList.add('active');
+        div.addEventListener('click', function(){
+            currentClient=this.dataset.client;
+            renderClientList();
+            showClientDetails(currentClient);
+        });
+        list.appendChild(div);
+    });
+    if (!currentClient && names.length) currentClient=names[0];
+    if (currentClient) showClientDetails(currentClient);
+}
+
+function getClientColorClass(name) {
+    const pkgs = packages.filter(p=>p.name===name);
+    if (!pkgs.length) return 'client-gray';
+    const allPaidPicked = pkgs.every(p=>p.payment==='Paid'&&p.pickup==='Picked');
+    const allPaid       = pkgs.every(p=>p.payment==='Paid');
+    if (allPaidPicked) return 'client-green';
+    if (allPaid)       return 'client-blue';
+    return 'client-red';
+}
+
+function showClientDetails(name) {
+    const pkgs   = packages.filter(p=>p.name===name);
+    const summary= document.getElementById('clientSummary');
+    const tbody  = document.getElementById('clientTableBody');
+    if (!pkgs.length) {
+        summary.textContent='Client: '+name+' - No packages';
+        tbody.innerHTML='<tr><td colspan="7" class="text-center text-muted">No packages</td></tr>';
+        return;
+    }
+    const total  = pkgs.reduce((s,p)=>s+p.total,0);
+    const paid   = pkgs.reduce((s,p)=>s+(p.amount_paid||0),0);
+    const balance= total-paid;
+    summary.textContent='Total: '+formatKES(total)+'  |  Paid: '+formatKES(paid)+'  |  Balance: '+formatKES(balance);
+    let html='';
+    pkgs.forEach(p=>{
+        html += `<tr class="clickable-row" data-id="${p.id}">
+            <td>${p.date?p.date.slice(0,10):''}</td>
+            <td>${p.type||''}</td>
+            <td>${p.weight?p.weight+'KG':(p.quantity?'x'+p.quantity:'')}</td>
+            <td>${formatKESFull(p.total)}</td>
+            <td><span class="badge ${p.payment==='Paid'?'badge-paid':p.payment==='Partially Paid'?'badge-partial':'badge-notpaid'}">${p.payment||'Not Paid'}</span></td>
+            <td><span class="badge ${p.pickup==='Picked'?'badge-picked':'badge-notpicked'}">${p.pickup||'Not Picked'}</span></td>
+            <td>${formatKESFull(p.pending_balance||0)}</td>
+        </tr>`;
+    });
+    tbody.innerHTML=html;
+    document.querySelectorAll('#clientTableBody .clickable-row').forEach(row=>{
+        row.addEventListener('click', function(){
+            document.querySelectorAll('#clientTableBody .clickable-row').forEach(r=>r.classList.remove('selected'));
+            this.classList.add('selected');
+            window._selectedPackageId=this.dataset.id;
+        });
+    });
+    const firstRow=document.querySelector('#clientTableBody .clickable-row');
+    if (firstRow) { firstRow.classList.add('selected'); window._selectedPackageId=firstRow.dataset.id; }
+}
+
+function getSelectedPackage() {
+    const id=window._selectedPackageId;
+    if (!id) { showClientMsg('Select a package','error'); return null; }
+    const pkg=packages.find(p=>p.id===id);
+    if (!pkg) { showClientMsg('Package not found','error'); return null; }
+    return pkg;
+}
+function showClientMsg(msg,type) {
+    const el=document.getElementById('clientMessage');
+    el.textContent=msg;
+    el.style.color=type==='error'?'#ef4444':'#10b981';
+}
+
+// ============================================================
+// STATUS MODAL
+// ============================================================
+document.getElementById('updateStatusBtn').addEventListener('click', function(){
+    const pkg=getSelectedPackage(); if (!pkg) return;
+    document.getElementById('modalClient').textContent  = pkg.name;
+    document.getElementById('modalService').textContent = pkg.type||'-';
+    document.getElementById('modalTotal').textContent   = formatKESFull(pkg.total);
+    document.querySelectorAll('input[name="modalPayment"]').forEach(r=>r.checked=r.value===pkg.payment);
+    document.getElementById('modalAmountPaid').value    = pkg.amount_paid||0;
+    document.querySelectorAll('input[name="modalPickup"]').forEach(r=>r.checked=r.value===pkg.pickup);
+    modalPackageId=pkg.id;
+    document.getElementById('modalMessage').textContent='';
+    document.getElementById('statusModal').classList.add('active');
+});
+document.getElementById('modalCancelBtn').addEventListener('click', function(){
+    document.getElementById('statusModal').classList.remove('active'); modalPackageId=null;
+});
+document.getElementById('modalSaveBtn').addEventListener('click', function(){
+    const pkg=packages.find(p=>p.id===modalPackageId);
+    if (!pkg) { document.getElementById('modalMessage').textContent='❌ Package not found'; return; }
+    const newPayment  = document.querySelector('input[name="modalPayment"]:checked').value;
+    const amountPaid  = parseFloat(document.getElementById('modalAmountPaid').value)||0;
+    const newPickup   = document.querySelector('input[name="modalPickup"]:checked').value;
+    let finalPayment=newPayment, finalAmount=amountPaid;
+    if (newPickup==='Picked'&&newPayment!=='Paid') {
+        finalPayment='Paid'; finalAmount=pkg.total;
+        document.getElementById('modalMessage').textContent='🔄 Auto-sync: Picked → Paid';
+        document.getElementById('modalMessage').style.color='#10b981';
+    } else { document.getElementById('modalMessage').textContent=''; }
+    pkg.payment=finalPayment; pkg.amount_paid=finalAmount; pkg.pickup=newPickup;
+    pkg.pending_balance=pkg.total-finalAmount;
+    const dateKey=pkg.date?pkg.date.slice(0,10):'';
+    if (dateKey&&sales[dateKey]) {
+        sales[dateKey].transactions.forEach(t=>{
+            if (t.client===pkg.name&&t.amount===pkg.total) { t.payment=finalPayment; t.pickup=newPickup; }
+        });
+    }
+    saveData();
+    document.getElementById('statusModal').classList.remove('active');
+    refreshAll();
+    updateStatus('✅ Updated '+pkg.name);
+    showClientMsg('✅ Updated','success');
+    modalPackageId=null;
+});
+document.getElementById('statusModal').addEventListener('click',function(e){
+    if (e.target===this) { this.classList.remove('active'); modalPackageId=null; }
+});
+
+// ============================================================
+// CLIENT ACTIONS
+// ============================================================
+document.getElementById('deletePackageBtn').addEventListener('click', function(){
+    const pkg=getSelectedPackage(); if (!pkg) return;
+    if (!confirm('Delete this package?')) return;
+    const idx=packages.indexOf(pkg);
+    if (idx>-1) {
+        const dateKey=pkg.date?pkg.date.slice(0,10):'';
+        if (dateKey&&sales[dateKey]) {
+            sales[dateKey].transactions=sales[dateKey].transactions.filter(t=>t.client!==pkg.name||t.amount!==pkg.total);
+            sales[dateKey].total_sales=sales[dateKey].transactions.reduce((s,t)=>s+t.amount,0);
+            if (!sales[dateKey].transactions.length) delete sales[dateKey];
+        }
+        packages.splice(idx,1);
+        saveData(); refreshAll();
+        updateStatus('🗑 Deleted'); showClientMsg('🗑 Deleted','success');
+    }
+});
+document.getElementById('deleteClientBtn').addEventListener('click', function(){
+    if (!currentClient) { showClientMsg('No client selected','error'); return; }
+    if (!confirm('Delete client "'+currentClient+'" and all packages?')) return;
+    const toRemove=packages.filter(p=>p.name===currentClient);
+    toRemove.forEach(p=>{
+        const dateKey=p.date?p.date.slice(0,10):'';
+        if (dateKey&&sales[dateKey]) {
+            sales[dateKey].transactions=sales[dateKey].transactions.filter(t=>t.client!==p.name);
+            sales[dateKey].total_sales=sales[dateKey].transactions.reduce((s,t)=>s+t.amount,0);
+            if (!sales[dateKey].transactions.length) delete sales[dateKey];
+        }
+    });
+    packages=packages.filter(p=>p.name!==currentClient);
+    currentClient=null; saveData(); refreshAll();
+    updateStatus('🗑 Client deleted'); showClientMsg('🗑 Client deleted','success');
+});
+
+document.getElementById('sendReminderBtn').addEventListener('click', function(){
+    if (!currentClient) { showClientMsg('No client selected','error'); return; }
+    const pkgs      = packages.filter(p=>p.name===currentClient);
+    const notPicked = pkgs.filter(p=>p.pickup==='Not Picked');
+    if (!notPicked.length) { showClientMsg(currentClient+' has no packages to pick up','error'); return; }
+    const phone = pkgs[0]?.phone || '';
+    if (!phone) { showClientMsg('No phone number on record for this client','error'); return; }
+    const msg = buildReminderSMS(currentClient, phone, notPicked);
+    showClientMsg('📱 SMS ready to send…','success');
+    showSmsModal(phone, msg);
+});
+
+document.getElementById('refreshClientsBtn').addEventListener('click', function(){ loadData(); refreshAll(); });
+
+// ============================================================
+// RECEIPTS
+// ============================================================
+function populateReceiptClients() {
+    const select=document.getElementById('receiptClientSelect');
+    select.innerHTML='<option value="">-- Select Client --</option>';
+    const clients={};
+    packages.forEach(p=>{ if (!clients[p.name]) clients[p.name]=[]; clients[p.name].push(p); });
+    Object.keys(clients).sort().forEach(name=>{
+        const opt=document.createElement('option');
+        opt.value=name; opt.textContent=name+' ('+clients[name].length+' pkgs)';
+        select.appendChild(opt);
+    });
+}
+
+document.getElementById('receiptClientSelect').addEventListener('change', function(){
+    const client=this.value;
+    const pkgSelect=document.getElementById('receiptPackageSelect');
+    pkgSelect.innerHTML='<option value="">-- Select Package --</option>';
+    if (!client) return;
+    const clientPackages=packages.filter(p=>p.name===client);
+    clientPackages.forEach((p,i)=>{
+        const opt=document.createElement('option');
+        opt.value=i;
+        opt.textContent=p.type+' - '+formatKESFull(p.total)+' ('+p.date.slice(0,10)+')';
+        pkgSelect.appendChild(opt);
+    });
+});
+
+document.getElementById('generateReceiptBtn').addEventListener('click', function(){
+    const client=document.getElementById('receiptClientSelect').value;
+    const pkgIdx=document.getElementById('receiptPackageSelect').value;
+    if (!client||pkgIdx==='') { alert('Please select a client and package'); return; }
+    const clientPackages=packages.filter(p=>p.name===client);
+    const pkg=clientPackages[parseInt(pkgIdx)];
+    if (!pkg) { alert('Package not found'); return; }
+    currentReceiptData=pkg;
+    const receipt = generateReceiptText(pkg);
+    document.getElementById('receiptContent').innerHTML=receipt.replace(/\n/g,'<br>');
+    document.getElementById('receiptPreview').style.display='block';
+    document.getElementById('sendPhone').value  = pkg.phone||'';
+    document.getElementById('sendMessage').value= buildReceiptSMS(pkg);
+    updateLivePreview();
+});
+
+document.getElementById('sendReceiptBtn').addEventListener('click', function(){
+    if (!currentReceiptData) { alert('Please generate a receipt first'); return; }
+    const msg=buildReceiptSMS(currentReceiptData);
+    showSmsModal(currentReceiptData.phone||'', msg);
+});
+
+document.getElementById('openSmsBtn').addEventListener('click', function(){
+    const phone=document.getElementById('sendPhone').value.trim();
+    const msg  =document.getElementById('sendMessage').value;
+    if (!phone) { document.getElementById('sendReceiptMsg').textContent='❌ Enter a phone number'; return; }
+    showSmsModal(phone, msg);
+});
+
+document.getElementById('copyReceiptBtn').addEventListener('click', function(){
+    const msg=document.getElementById('sendMessage').value;
+    if (!msg.trim()) { document.getElementById('sendReceiptMsg').textContent='❌ Message is empty'; return; }
+    navigator.clipboard.writeText(msg).then(()=>{
+        document.getElementById('sendReceiptMsg').textContent='✅ Copied to clipboard!';
+    }).catch(()=>{
+        const ta=document.createElement('textarea'); ta.value=msg;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta);
+        document.getElementById('sendReceiptMsg').textContent='✅ Copied to clipboard!';
+    });
+});
+
+// ============================================================
+// SALES SUMMARY
+// ============================================================
+function updateSalesSummaryStats() {
+    const totalRevenue  =packages.reduce((s,p)=>s+p.total,0);
+    const totalPackages =packages.length;
+    const totalClients  =new Set(packages.map(p=>p.name)).size;
+    const pendingBalance=packages.reduce((s,p)=>s+(p.pending_balance||0),0);
+    document.getElementById('sumTotalRevenue').textContent  =formatKES(totalRevenue);
+    document.getElementById('sumTotalPackages').textContent =totalPackages;
+    document.getElementById('sumTotalClients').textContent  =totalClients;
+    document.getElementById('sumPendingBalance').textContent=formatKES(pendingBalance);
+    const clients={};
+    packages.forEach(p=>{
+        if (!clients[p.name]) clients[p.name]={packages:0,total:0,paid:0,balance:0};
+        clients[p.name].packages++;
+        clients[p.name].total  +=p.total;
+        clients[p.name].paid   +=p.amount_paid||0;
+        clients[p.name].balance+=p.pending_balance||0;
+    });
+    let html='';
+    Object.keys(clients).sort().forEach(name=>{
+        const c=clients[name];
+        html+=`<tr><td>${name}</td><td>${c.packages}</td><td>${formatKES(c.total)}</td><td>${formatKES(c.paid)}</td><td>${formatKES(c.balance)}</td></tr>`;
+    });
+    document.getElementById('summaryTableBody').innerHTML=html||'<tr><td colspan="5" class="text-center text-muted">No data</td></tr>';
+}
+
+document.getElementById('refreshSummaryBtn').addEventListener('click', function(){
+    loadData(); updateSalesSummaryStats();
+    document.getElementById('summaryMsg').textContent='✅ Summary refreshed';
+});
+
+// ============================================================
+// EXPORT
+// ============================================================
+document.getElementById('exportSummaryBtn').addEventListener('click', function(){
+    let csv='Client,Packages,Total,Paid,Balance\n';
+    const clients={};
+    packages.forEach(p=>{
+        if (!clients[p.name]) clients[p.name]={packages:0,total:0,paid:0,balance:0};
+        clients[p.name].packages++;
+        clients[p.name].total  +=p.total;
+        clients[p.name].paid   +=p.amount_paid||0;
+        clients[p.name].balance+=p.pending_balance||0;
+    });
+    Object.keys(clients).sort().forEach(name=>{
+        const c=clients[name];
+        csv+=`${name},${c.packages},${c.total.toFixed(2)},${c.paid.toFixed(2)},${c.balance.toFixed(2)}\n`;
+    });
+    downloadFile(csv,'sales_summary.csv','text/csv');
+    document.getElementById('summaryMsg').textContent='✅ Summary exported as CSV';
+});
+document.getElementById('exportDetailedBtn').addEventListener('click', function(){
+    let csv='Date,Client,Service,Type,Total,Paid,Balance,Pickup\n';
+    packages.forEach(p=>{
+        const type=p.weight?'Weight':'Quantity';
+        const qty =p.weight||p.quantity||0;
+        csv+=`${p.date||'N/A'},${p.name},${p.type},${type}:${qty},${p.total.toFixed(2)},${(p.amount_paid||0).toFixed(2)},${(p.pending_balance||0).toFixed(2)},${p.pickup}\n`;
+    });
+    downloadFile(csv,'detailed_report.csv','text/csv');
+    document.getElementById('summaryMsg').textContent='✅ Detailed report exported as CSV';
+});
+function downloadFile(content,filename,mimeType) {
+    const blob=new Blob([content],{type:mimeType+';charset=utf-8;'});
+    const url =URL.createObjectURL(blob);
+    const a   =document.createElement('a');
+    a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// FINANCE MANAGEMENT
+// ============================================================
+function updateFinanceStats() {
+    const totalRevenue = packages.reduce((s,p) => s + p.total, 0);
+    const totalSpending = spendings.reduce((s,sp) => s + sp.amount, 0);
+    const netBalance = totalRevenue - totalSpending;
+    const today = getTodayStr();
+    const todayPackages = packages.filter(p => (p.date ? p.date.slice(0,10) : '') === today);
+    const todayRevenue = todayPackages.reduce((s,p) => s + p.total, 0);
+    const todaySpending = spendings.filter(s => s.date === today).reduce((sum, s) => sum + s.amount, 0);
+    const todayBalance = todayRevenue - todaySpending;
+
+    document.getElementById('finTotalRevenue').textContent = formatKES(totalRevenue);
+    document.getElementById('finTotalSpending').textContent = formatKES(totalSpending);
+    document.getElementById('finNetBalance').textContent = formatKES(netBalance);
+    document.getElementById('finTodayRevenue').textContent = formatKES(todayRevenue);
+    document.getElementById('finTodaySpending').textContent = formatKES(todaySpending);
+    document.getElementById('finTodayBalance').textContent = formatKES(todayBalance);
+}
+
+function renderSpendings() {
+    const tbody = document.getElementById('spendingTableBody');
+    if (!spendings.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No spendings recorded</td></tr>';
+        return;
+    }
+    let html = '';
+    const sorted = [...spendings].reverse();
+    sorted.forEach((sp, idx) => {
+        const originalIdx = spendings.length - 1 - idx;
+        html += `<tr>
+            <td>${sp.date || 'N/A'}</td>
+            <td>${sp.description || 'N/A'}</td>
+            <td>${formatKESFull(sp.amount)}</td>
+            <td><button class="delete-btn" onclick="deleteSpending(${originalIdx})">✕</button></td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+}
+
+function deleteSpending(index) {
+    if (!confirm('Delete this spending record?')) return;
+    spendings.splice(index, 1);
+    saveData();
+    renderSpendings();
+    updateFinanceStats();
+    document.getElementById('spendingMsg').textContent = '✅ Spending deleted';
+    document.getElementById('spendingMsg').style.color = '#10b981';
+}
+
+document.getElementById('addSpendingBtn').addEventListener('click', function() {
+    const desc = document.getElementById('spendingDesc').value.trim();
+    const amount = parseFloat(document.getElementById('spendingAmount').value);
+    const msgEl = document.getElementById('spendingMsg');
+
+    if (!desc) { msgEl.textContent = '❌ Please enter a description'; msgEl.style.color = '#ef4444'; return; }
+    if (!amount || amount <= 0) { msgEl.textContent = '❌ Please enter a valid amount'; msgEl.style.color = '#ef4444'; return; }
+
+    const today = getTodayStr();
+    spendings.push({
+        id: generateId(),
+        date: today,
+        description: desc,
+        amount: amount
+    });
+    saveData();
+    renderSpendings();
+    updateFinanceStats();
+    document.getElementById('spendingDesc').value = '';
+    document.getElementById('spendingAmount').value = '';
+    msgEl.textContent = '✅ Spending recorded: ' + desc + ' - ' + formatKESFull(amount);
+    msgEl.style.color = '#10b981';
+});
+
+document.getElementById('clearSpendingsBtn').addEventListener('click', function() {
+    if (!spendings.length) { return; }
+    if (!confirm('Delete ALL spending records? This cannot be undone!')) return;
+    spendings = [];
+    saveData();
+    renderSpendings();
+    updateFinanceStats();
+    document.getElementById('spendingMsg').textContent = '🗑 All spendings deleted';
+    document.getElementById('spendingMsg').style.color = '#6b7280';
+});
+
+document.getElementById('refreshFinanceBtn').addEventListener('click', function() {
+    loadData();
+    renderSpendings();
+    updateFinanceStats();
+    document.getElementById('financeMsg').textContent = '✅ Finance refreshed';
+    document.getElementById('financeMsg').style.color = '#10b981';
+});
+
+document.getElementById('exportFinanceBtn').addEventListener('click', function() {
+    let csv = 'Date,Description,Amount\n';
+    spendings.forEach(s => {
+        csv += `${s.date || 'N/A'},${s.description || 'N/A'},${s.amount.toFixed(2)}\n`;
+    });
+    const totalRevenue = packages.reduce((s,p) => s + p.total, 0);
+    const totalSpending = spendings.reduce((s,sp) => s + sp.amount, 0);
+    const netBalance = totalRevenue - totalSpending;
+    csv += '\nSummary\n';
+    csv += `Total Revenue,${totalRevenue.toFixed(2)}\n`;
+    csv += `Total Spendings,${totalSpending.toFixed(2)}\n`;
+    csv += `Net Balance,${netBalance.toFixed(2)}\n`;
+    csv += `\nPayment Details\n`;
+    csv += `M-Pesa Pochi La Biashara,${MPESA_POCHI}\n`;
+    downloadFile(csv, 'finance_report.csv', 'text/csv');
+    document.getElementById('financeMsg').textContent = '✅ Finance report exported as CSV';
+    document.getElementById('financeMsg').style.color = '#10b981';
+});
+
+// ============================================================
+// STATUS BAR
+// ============================================================
+function updateStatus(msg) { document.getElementById('statusBar').textContent=msg; }
+
+// ============================================================
+// INIT
+// ============================================================
+loadData();
+calcAllTotals();
+renderClientList();
+renderCalendar();
+populateReceiptClients();
+updateSalesSummaryStats();
+renderSpendings();
+updateFinanceStats();
+updateStatus('✅ Ready - '+packages.length+' packages');
+setInterval(()=>{ saveData(); }, 30000);
+console.log('🧺 JCP SMART LAUNDRY loaded');
+</script>
+
+</body>
+</html>
